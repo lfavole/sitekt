@@ -6,7 +6,7 @@
 
 {% block content %}
 <h1>
-    <a href="{% url "calendrier_avent_2026:home" %}"><span class="fleche fl-gauche"></span></a>
+    <a href="{% url "calendrier_avent_2026:home" %}">←</a>
     {{ day.day|format_day_html }} décembre
 </h1>
 {% if day.day != 25 %}

@@ -1,26 +1,54 @@
-{% extends "cate/site_base.html" %}
 {% load static %}
 
-{% block css %}
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oleo+Script+Swash+Caps&amp;display=swap">
-<link rel="stylesheet" href="{% static "calendrier-avent-2026/style.css" %}">
-<link rel="stylesheet" href="{% static "global/countdown.css" %}">
-{% endblock css %}
-{% block js %}
-<script src="{% static "global/countdown.js" %}"></script>
-<script src="{% static "calendrier-avent-2026/script.js" %}"></script>
-{% endblock js %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calendrier de l'Avent du caté</title>
 
-{% block body %}
-<main>
-{% block content %}{% endblock %}
-</main>
-{% if has_perm %}
-<footer>
-    <a href="{% url "calendrier_avent_2026:set_date" %}">Changer de date</a>
-    {% if changed_date %}
-    - Date actuelle = {{ changed_date }}
-    {% endif %}
-</footer>
-{% endif %}
-{% endblock %}
+	{% block css %}
+		<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oleo+Script+Swash+Caps&amp;display=swap">
+		<link rel="stylesheet" href="{% static "calendrier-avent-2026/style.css" %}">
+		{% if has_perm %}
+			<link rel="stylesheet" href="{% static "calendrier-avent-2026/admin.css" %}">
+		{% endif %}
+		<link rel="stylesheet" href="{% static "global/countdown.css" %}">
+	{% endblock css %}
+	{% block js %}
+		<script src="{% static "global/countdown.js" %}"></script>
+		<script src="{% static "calendrier-avent-2026/lightbox.js" %}"></script>
+		<script src="{% static "calendrier-avent-2026/script.js" %}"></script>
+		{% if has_perm %}
+			<script src="{% static "calendrier-avent-2026/admin.js" %}"></script>
+		{% endif %}
+	{% endblock js %}
+</head>
+<body class="{% block body_class %}{% endblock body_class %}">
+	{% block body %}
+		<main>
+			{% block content %}{% endblock %}
+		</main>
+
+		<div class="lb-overlay" id="lightboxOverlay">
+			<button type="button" class="close-btn lb-close-btn" id="lightboxCloseBtn" title="Fermer" aria-label="Fermer l'image"></button>
+		</div>
+
+		<img class="lb-clone" id="lightboxClone">
+
+		{% if has_perm %}
+			<footer>
+				<form id="change-date-form" class="date-controls" action="{% url "calendrier_avent_2026:set_date" %}" method="POST">
+					{% csrf_token %}
+					<input type="date" class="date-select" name="new_date" id="new_date" required value="{{ changed_date }}">
+					<p><input type="submit" class="link-btn" value="OK"></p>
+					<p{% if not changed_date %} style="display: none"{% endif %}><input type="submit" class="link-btn" name="delete" value="Supprimer"></p>
+					<!-- Le spinner juste à côté du formulaire -->
+					<span id="loading-spinner" class="spinner" aria-label="Chargement..." style="display: none"></span>
+					<span id="error-container" style="display: none">⚠️</span>
+				</form>
+			</footer>
+		{% endif %}
+	{% endblock %}
+</body>
+</html>

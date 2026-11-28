@@ -1,0 +1,60 @@
+/* --- PIED DE PAGE --- */
+footer {
+	width: 100%;
+	background: #ffffff;
+	color: #333333;
+	padding: 0.6rem 1.2rem;
+	display: flex;
+	align-items: center;
+    gap: 10px;
+	justify-content: space-between;
+	font-family: system-ui, -apple-system, sans-serif;
+	font-size: 0.85rem;
+	box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.2);
+}
+
+footer form, footer form p {
+    margin: 0;
+}
+
+.date-controls {
+	display: flex;
+	align-items: center;
+	gap: 0.8rem;
+}
+
+.link-btn {
+	background: none;
+	border: none;
+	color: #334477;
+	text-decoration: underline;
+	cursor: pointer;
+	font-size: 0.85rem;
+	padding: 0;
+}
+
+.link-btn:hover {
+	color: #111833;
+}
+
+select.date-select {
+	padding: 3px 8px;
+	border: 1px solid #ccc;
+	border-radius: 6px;
+	font-size: 0.85rem;
+}
+
+.spinner {
+    width: 18px;
+    height: 18px;
+    border: 2.5px solid rgba(0, 0, 0, 0.15);
+    border-top-color: #333; /* Couleur du spinner (adaptez selon votre thème) */
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}

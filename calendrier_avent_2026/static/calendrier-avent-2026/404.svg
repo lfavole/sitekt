@@ -1,0 +1,267 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 380" width="500" height="380" style="display: block; margin: 0 auto;">
+  <defs>
+    <!-- Ciel nocturne plus nuancé et profond -->
+    <radialGradient id="sky-night" cx="62%" cy="35%" r="68%">
+      <stop offset="0%" stop-color="#2c3e66" />
+      <stop offset="55%" stop-color="#17233d" />
+      <stop offset="100%" stop-color="#0b1120" />
+    </radialGradient>
+
+    <!-- Halo de l'étoile lointaine -->
+    <radialGradient id="star-glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fef9c3" stop-opacity="0.95" />
+      <stop offset="35%" stop-color="#f59e0b" stop-opacity="0.35" />
+      <stop offset="100%" stop-color="#f59e0b" stop-opacity="0" />
+    </radialGradient>
+
+    <!-- Dégradé progressif pour le filet de fumée unique -->
+    <linearGradient id="smoke-line-grad" x1="0%" y1="100%" x2="0%" y2="0%">
+      <stop offset="0%" stop-color="#f1f5f9" stop-opacity="0.7" />
+      <stop offset="50%" stop-color="#cbd5e1" stop-opacity="0.35" />
+      <stop offset="100%" stop-color="#94a3b8" stop-opacity="0" />
+    </linearGradient>
+
+    <!-- Pierres éclairées du village de Bethléem -->
+    <linearGradient id="village-stone" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#64748b" />
+      <stop offset="100%" stop-color="#334155" />
+    </linearGradient>
+
+    <!-- Cire violette réaliste -->
+    <linearGradient id="wax-body" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#2e1065" />
+      <stop offset="25%" stop-color="#6d28d9" />
+      <stop offset="50%" stop-color="#7c3aed" />
+      <stop offset="80%" stop-color="#4c1d95" />
+      <stop offset="100%" stop-color="#1e1b4b" />
+    </linearGradient>
+
+    <radialGradient id="wax-rim" cx="45%" cy="45%" r="55%">
+      <stop offset="0%" stop-color="#a78bfa" />
+      <stop offset="65%" stop-color="#6d28d9" />
+      <stop offset="100%" stop-color="#3b0764" />
+    </radialGradient>
+
+    <linearGradient id="satin-gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fef08a" />
+      <stop offset="45%" stop-color="#f59e0b" />
+      <stop offset="100%" stop-color="#92400e" />
+    </linearGradient>
+
+    <radialGradient id="ground-shadow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#020617" stop-opacity="0.75" />
+      <stop offset="100%" stop-color="#020617" stop-opacity="0" />
+    </radialGradient>
+
+    <clipPath id="medallion-clip">
+      <circle cx="250" cy="190" r="172" />
+    </clipPath>
+  </defs>
+
+  <style>
+    /* Un seul filet de fumée qui s'élève en continu via stroke-dashoffset */
+    @keyframes smoke-flow {
+      0% {
+        stroke-dashoffset: 110;
+        opacity: 0;
+      }
+      20% {
+        opacity: 0.85;
+      }
+      75% {
+        opacity: 0.5;
+      }
+      100% {
+        stroke-dashoffset: 0;
+        opacity: 0;
+      }
+    }
+
+    @keyframes star-twinkle {
+      0%, 100% { transform: scale(0.94); opacity: 0.8; }
+      50% { transform: scale(1.12); opacity: 1; }
+    }
+
+    @keyframes sky-sparkle {
+      0%, 100% { opacity: 0.25; }
+      50% { opacity: 0.95; }
+    }
+
+    .single-smoke {
+      stroke-dasharray: 55 55;
+      animation: smoke-flow 3.8s infinite linear;
+    }
+
+    .bethlehem-star {
+      transform-origin: 368px 92px;
+      animation: star-twinkle 4.2s infinite ease-in-out;
+    }
+
+    .star-dot { animation: sky-sparkle 3.8s infinite ease-in-out; }
+  </style>
+
+  <!-- ARRIÈRE-PLAN MÉDAILLON NOCTURNE -->
+  <g clip-path="url(#medallion-clip)">
+    <circle cx="250" cy="190" r="172" fill="url(#sky-night)" />
+
+    <!-- Étoiles dans le ciel -->
+    <g fill="#f8fafc">
+      <circle class="star-dot" cx="135" cy="95" r="1.4" />
+      <circle class="star-dot" cx="185" cy="65" r="1.8" style="animation-delay: 0.9s;" />
+      <circle class="star-dot" cx="240" cy="52" r="1.3" style="animation-delay: 1.7s;" />
+      <circle class="star-dot" cx="305" cy="68" r="1.6" style="animation-delay: 2.4s;" />
+      <circle class="star-dot" cx="155" cy="135" r="1.2" style="animation-delay: 1.3s;" />
+      <circle class="star-dot" cx="325" cy="138" r="1.4" style="animation-delay: 0.4s;" />
+    </g>
+
+    <!-- Étoile de Bethléem à l'horizon droit -->
+    <g class="bethlehem-star">
+      <circle cx="368" cy="92" r="28" fill="url(#star-glow)" />
+      <path d="M368 76 L371 89 L384 92 L371 95 L368 108 L365 95 L352 92 L365 89 Z" fill="#fef08a" />
+      <circle cx="368" cy="92" r="2.2" fill="#ffffff" />
+    </g>
+
+    <!-- Colline lointaine droite avec les 3 silhouettes des Mages -->
+    <path d="M230 232 Q325 202 435 235 L435 370 L230 370 Z" fill="#1e293b" />
+    <g fill="#0f172a">
+      <circle cx="352" cy="210" r="2" /><path d="M349.5 212 L354.5 212 L355.5 220 L348.5 220 Z" />
+      <circle cx="362" cy="212" r="2" /><path d="M359.5 214 L364.5 214 L365.5 222 L358.5 222 Z" />
+      <circle cx="372" cy="214" r="2" /><path d="M369.5 216 L374.5 216 L375.5 224 L368.5 224 Z" />
+    </g>
+
+    <!-- VILLAGE DE BETHLÉEM ÉCLAIRÉ PAR LA LUNE (En arrière-plan derrière les palmiers) -->
+    <g>
+      <!-- Maisons en pierre calcaire claire avec toits en relief -->
+      <rect x="286" y="196" width="26" height="26" fill="url(#village-stone)" stroke="#1e293b" stroke-width="1" />
+      <path d="M288 196 Q299 183 310 196 Z" fill="#94a3b8" />
+
+      <rect x="310" y="203" width="30" height="20" fill="#475569" stroke="#1e293b" stroke-width="1" />
+      <rect x="308" y="201" width="34" height="3" fill="#94a3b8" />
+
+      <rect x="336" y="189" width="22" height="34" fill="url(#village-stone)" stroke="#1e293b" stroke-width="1" />
+      <path d="M338 189 Q347 177 356 189 Z" fill="#cbd5e1" />
+
+      <rect x="356" y="200" width="28" height="23" fill="#475569" stroke="#1e293b" stroke-width="1" />
+      <rect x="354" y="198" width="32" height="3" fill="#94a3b8" />
+
+      <!-- Fenêtres chaleureuses éclairées à la bougie -->
+      <rect x="296" y="204" width="3.5" height="5" rx="1" fill="#fde047" />
+      <rect x="321" y="210" width="3.5" height="4.5" rx="1" fill="#fbbf24" />
+      <rect x="344" y="198" width="4" height="5.5" rx="1" fill="#fef08a" />
+      <rect x="366" y="207" width="3.5" height="5" rx="1" fill="#fbbf24" />
+    </g>
+
+    <!-- Colline gauche portant la crèche -->
+    <path d="M65 258 Q175 218 295 255 T435 250 L435 370 L65 370 Z" fill="#23304a" />
+    <!-- Sentier éclairé -->
+    <path d="M158 275 Q215 282 285 268 Q330 258 375 268" fill="none" stroke="#475569" stroke-width="5" opacity="0.55" stroke-linecap="round" />
+
+    <!-- PALMIERS COLORÉS EN ÉVENTAIL (Placés devant le village et près de la crèche) -->
+    <g>
+      <!-- Palmier 1 : À gauche de la crèche -->
+      <path d="M93 256 Q90 226 95 196 L100 196 Q96 226 99 256 Z" fill="#5c3a21" />
+      <path d="M94 242 L99 240 M93 228 L99 226 M94 214 L99 212" stroke="#3d2412" stroke-width="1" />
+      <!-- Palmes vertes nuancées -->
+      <path d="M97 197 Q79 189 68 201 Q81 196 97 199 Z" fill="#15803d" />
+      <path d="M97 196 Q81 178 70 184 Q83 184 97 198 Z" fill="#166534" />
+      <path d="M97 197 Q114 187 124 199 Q111 195 97 199 Z" fill="#15803d" />
+      <path d="M97 196 Q112 177 122 183 Q110 183 97 198 Z" fill="#166534" />
+      <path d="M97 195 Q97 175 93 172 Q101 176 98 196 Z" fill="#22c55e" />
+
+      <!-- Palmier 2 : Devant le village (à gauche des maisons) -->
+      <path d="M300 245 Q303 222 299 198 L304 198 Q308 222 305 245 Z" fill="#6b4226" />
+      <path d="M301 232 L306 230 M302 218 L306 216" stroke="#3d2412" stroke-width="1" />
+      <path d="M301 199 Q285 192 276 202 Q287 198 301 201 Z" fill="#166534" />
+      <path d="M301 198 Q287 182 278 187 Q288 187 301 200 Z" fill="#15803d" />
+      <path d="M301 199 Q317 191 326 201 Q315 197 301 201 Z" fill="#166534" />
+      <path d="M301 198 Q315 181 324 186 Q314 186 301 200 Z" fill="#22c55e" />
+
+      <!-- Palmier 3 : Petit palmier devant le village (à droite) -->
+      <path d="M366 248 Q364 230 368 212 L372 212 Q368 230 370 248 Z" fill="#5c3a21" />
+      <path d="M370 213 Q357 207 349 215 Q358 212 370 215 Z" fill="#15803d" />
+      <path d="M370 212 Q359 199 351 203 Q359 203 370 214 Z" fill="#166534" />
+      <path d="M370 213 Q383 207 391 215 Q382 212 370 215 Z" fill="#15803d" />
+      <path d="M370 212 Q381 199 389 203 Q381 203 370 214 Z" fill="#22c55e" />
+    </g>
+
+    <!-- CRÈCHE VIDE DÉTAILLÉE (À gauche) -->
+    <g transform="translate(106, 178)">
+      <polygon points="12,34 56,8 100,34 100,88 12,88" fill="#1e293b" stroke="#475569" stroke-width="1.5" />
+      <line x1="34" y1="21" x2="34" y2="88" stroke="#0f172a" stroke-width="1.2" />
+      <line x1="56" y1="8" x2="56" y2="88" stroke="#0f172a" stroke-width="1.2" />
+      <line x1="78" y1="21" x2="78" y2="88" stroke="#0f172a" stroke-width="1.2" />
+
+      <rect x="11" y="36" width="5" height="52" fill="#475569" />
+      <rect x="96" y="36" width="5" height="52" fill="#475569" />
+      <polygon points="2,37 56,2 110,37 103,44 56,11 9,44" fill="#64748b" />
+
+      <path d="M18 88 Q56 76 94 88 Z" fill="#d97706" opacity="0.8" />
+
+      <!-- Mangeoire vide en bois avec paille dorée -->
+      <line x1="42" y1="87" x2="70" y2="67" stroke="#92400e" stroke-width="3.2" stroke-linecap="round" />
+      <line x1="70" y1="87" x2="42" y2="67" stroke="#92400e" stroke-width="3.2" stroke-linecap="round" />
+      <polygon points="38,67 74,67 67,78 45,78" fill="#b45309" stroke="#451a03" stroke-width="1" />
+      <path d="M41 67 Q56 60 71 67" fill="none" stroke="#fde047" stroke-width="2.2" stroke-linecap="round" />
+    </g>
+
+    <!-- Premier plan sombre -->
+    <path d="M65 292 Q250 268 435 295 L435 370 L65 370 Z" fill="#0f172a" />
+  </g>
+
+  <!-- Double cercle décoratif fin -->
+  <circle cx="250" cy="190" r="172" fill="none" stroke="#475569" stroke-width="1.5" opacity="0.65" />
+  <circle cx="250" cy="190" r="177" fill="none" stroke="#fbbf24" stroke-width="0.8" stroke-dasharray="3 5" opacity="0.45" />
+
+  <!-- PREMIER PLAN : COURONNE VÉGÉTALE ET BOUGIE ÉTEINTE -->
+  <ellipse cx="250" cy="336" rx="102" ry="14" fill="url(#ground-shadow)" />
+
+  <g stroke-linecap="round" fill="none">
+    <path d="M168 320 Q250 344 332 318" stroke="#064e3b" stroke-width="4.5" />
+    <path d="M182 328 Q250 348 318 326" stroke="#14532d" stroke-width="3.5" />
+    <path d="M180 323 L166 312 M180 323 L169 332 M195 327 L182 315 M195 327 L185 336 M212 331 L200 319 M212 331 L203 340" stroke="#15803d" stroke-width="2.4" />
+    <path d="M320 321 L334 310 M320 321 L331 330 M305 325 L318 313 M305 325 L315 334 M288 329 L300 317 M288 329 L297 338" stroke="#15803d" stroke-width="2.4" />
+  </g>
+
+  <!-- CORPS DE LA BOUGIE VIOLETTE -->
+  <g id="realistic-candle">
+    <path d="M214 156 L214 314 A36 12 0 0 0 286 314 L286 156 Z" fill="url(#wax-body)" />
+
+    <path d="M214 282 A36 11 0 0 0 286 282" fill="none" stroke="url(#satin-gold)" stroke-width="4.5" />
+    <path d="M250 293 L241 304 M250 293 L259 304" stroke="#d97706" stroke-width="3" stroke-linecap="round" />
+    <circle cx="250" cy="293" r="3.5" fill="#fbbf24" />
+
+    <ellipse cx="250" cy="156" rx="36" ry="11.5" fill="url(#wax-rim)" />
+    <ellipse cx="250" cy="156" rx="28" ry="8" fill="#2e1065" opacity="0.65" />
+    <path d="M222 153 A32 9 0 0 1 276 152" fill="none" stroke="#ddd6fe" stroke-width="1.2" opacity="0.6" />
+
+    <!-- Mèche tressée éteinte -->
+    <path d="M250 156 Q252 145 249 136" fill="none" stroke="#0f172a" stroke-width="3.2" stroke-linecap="round" />
+    <path d="M250 154 L249 140" fill="none" stroke="#475569" stroke-width="1.2" stroke-dasharray="2 2" />
+    <circle cx="249" cy="136" r="1.6" fill="#94a3b8" />
+
+    <!-- UN SEUL FILET DE FUMÉE SINUEUX QUI MONTE EN CONTINU -->
+    <path class="single-smoke"
+          d="M249 132 C243 120, 256 110, 249 97 C242 84, 255 72, 248 56"
+          fill="none"
+          stroke="url(#smoke-line-grad)"
+          stroke-width="2"
+          stroke-linecap="round" />
+  </g>
+
+  <!-- Pommes de pin et baies de houx -->
+  <g>
+    <ellipse cx="218" cy="333" rx="7" ry="5" transform="rotate(-20 218 333)" fill="#78350f" />
+    <path d="M214 331 L222 335 M215 335 L221 330" stroke="#451a03" stroke-width="1.2" />
+    <ellipse cx="282" cy="333" rx="7" ry="5" transform="rotate(20 282 333)" fill="#78350f" />
+    <path d="M278 335 L286 331 M279 330 L285 335" stroke="#451a03" stroke-width="1.2" />
+
+    <circle cx="243" cy="334" r="4.5" fill="#b91c1c" />
+    <circle cx="241.5" cy="332.5" r="1.2" fill="#fca5a5" />
+    <circle cx="256" cy="335" r="4.8" fill="#dc2626" />
+    <circle cx="254.5" cy="333.5" r="1.3" fill="#fca5a5" />
+    <circle cx="250" cy="328" r="4" fill="#ef4444" />
+    <circle cx="248.8" cy="326.8" r="1.1" fill="#fecaca" />
+  </g>
+</svg>
+

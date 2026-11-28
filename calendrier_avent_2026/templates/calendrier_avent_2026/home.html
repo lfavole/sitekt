@@ -5,20 +5,196 @@
 {{ block.super }}
 <link rel="stylesheet" href="{% static "calendrier-avent-2026/stars.css" %}">
 {% endblock css %}
+
 {% block js %}
+<script src="{% static "calendrier-avent-2026/snow.js" %}"></script>
 {{ block.super }}
-<script src="{% static "calendrier-avent-2026/stars.js" %}"></script>
 {% endblock js %}
 
 {% block title %}Calendrier de l'Avent du caté{% endblock %}
 
 {% block body_class %}index{% endblock body_class %}
 {% block content %}
+
+<div class="overlay" id="popupOverlay"></div>
+
 <h1>Calendrier de l'Avent du caté</h1>
-<div class="jours">{% for day in days %}{% if day == 25 %}
+<div class="gifts-grid">{% for day in days %}{% if day == 25 %}
 </div>
-<div class="jours">{% endif %}
-	<a href="{{ day }}"{% if day == today %} class="ajd"{% endif %}>{{ day }}</a>{% endfor %}
+<div class="day-25-wrapper">{% endif %}
+	<a href="{{ day }}"
+	{% if not_begun or today > -1 and day > today %}data-locked="true"{% endif %}
+	class="
+		scene
+		{% if day == 25 %}is-day-25{% endif %}
+		{% if day == today %}is-today{% else %}no-jump{% endif %}
+	" style="
+		--box-top: {% cycle "#3264c8" "#16a34a" "#dc2626" "#7c3aed" "#ea580c" "#0d9488" "#db2777" "#2563eb" %};
+		--box-bot: {% cycle "#244a9e" "#15803d" "#991b1b" "#5b21b6" "#9a3412" "#115e59" "#9d174d" "#1d4ed8" %};
+		--box-in: {% cycle "#1a3673" "#14532d" "#7f1d1d" "#4c1d95" "#7c2d12" "#134e4a" "#831843" "#1e3a8a" %};
+		--box-edge: {% cycle "rgba(135,185,255,0.45);" "rgba(134,239,172,0.45);" "rgba(252,165,165,0.45);" "rgba(196,181,253,0.45);" "rgba(253,186,116,0.45);" "rgba(94,234,212,0.45);" "rgba(249,168,212,0.45);" "rgba(147,197,253,0.45);" %};
+		--lid-top-1: {% cycle "#f379aa;" "#facc15;" "#38bdf8;" "#34d399;" "#818cf8;" "#fb7185;" "#a3e635;" "#fb923c;" %};
+		--lid-top-2: {% cycle "#dc5189" "#ca8a04" "#0284c7" "#059669" "#4f46e5" "#e11d48" "#65a30d" "#ea580c" %};
+		--lid-side-1: {% cycle "#df538b" "#eab308" "#0ea5e9" "#10b981" "#6366f1" "#f43f5e" "#84cc16" "#f97316" %};
+		--lid-side-2: {% cycle "#c43971" "#a16207" "#0369a1" "#047857" "#4338ca" "#be123c" "#4d7c0f" "#c2410c" %};
+		--lid-edge: {% cycle "rgba(255,190,220,0.55)" "rgba(254,240,138,0.55)" "rgba(186,230,253,0.55)" "rgba(167,243,208,0.55)" "rgba(199,210,254,0.55)" "rgba(254,205,211,0.55)" "rgba(217,249,157,0.55)" "rgba(254,215,170,0.55)" %};
+		--rib-1: {% cycle "#e2e8f5" "#fee2e2" "#fef9c3" "#f3e8ff" "#fff7ed" "#fef08a" "#fdf2f8" "#eff6ff" %};
+		--rib-2: #ffffff;
+		--rib-3: {% cycle "#dbe4f3" "#fecaca" "#fef08a" "#e9d5ff" "#ffedd5" "#fde047" "#fce7f3" "#dbeafe" %};
+	">
+		<div class="lock-badge">Pas encore ! 🔒</div>
+		<div class="iso-camera">
+			<div class="shadow"></div>
+			<div class="badge-3d">
+				<div class="badge-number">{{ day }}</div>
+			</div>
+			<div class="gift-shake">
+				<div class="gift-jump">
+					<div class="gift-spin">
+						<div class="box">
+							<div class="face bottom"></div>
+							<div class="face interior">
+								<div class="interior-number">{{ day }}</div>
+							</div>
+							<div class="face side front"></div>
+							<div class="face side back"></div>
+							<div class="face side right"></div>
+							<div class="face side left"></div>
+						</div>
+						<div class="lid-wrapper">
+							<div class="lid">
+								<div class="face top"></div>
+								<div class="face side front"></div>
+								<div class="face side back"></div>
+								<div class="face side right"></div>
+								<div class="face side left"></div>
+								<div class="bow-3d">
+									<svg class="bow-svg" viewBox="15 16 70 28" aria-hidden="true">
+										<defs>
+											<linearGradient id="rib-grad-{{ day }}" x1="0%" y1="0%" x2="0%" y2="100%">
+												<stop offset="0%" stop-color="#ffffff"/>
+												<stop offset="65%" stop-color="#edf2fa"/>
+												<stop offset="100%" stop-color="#c2cfe6"/>
+											</linearGradient>
+										</defs>
+										<g stroke="rgba(30,45,80,0.28)" stroke-width="0.9" stroke-linejoin="round">
+											<path d="M50,37 C38,19 23,24 29,33 C33,38 44,38 50,37 Z" fill="url(#rib-grad-{{ day }})"></path>
+											<path d="M50,37 C62,19 77,24 71,33 C67,38 56,38 50,37 Z" fill="url(#rib-grad-{{ day }})"></path>
+											<path d="M50,37 C33,22 18,30 26,39 C31,44 43,40 50,37 Z" fill="url(#rib-grad-{{ day }})"></path>
+											<path d="M50,37 C67,22 82,30 74,39 C69,44 57,40 50,37 Z" fill="url(#rib-grad-{{ day }})"></path>
+											<path d="M46,36 C36,25 25,30 30,36 C33,39 41,38 46,36 Z" fill="#ffffff" opacity="0.55" stroke="none"></path>
+											<path d="M54,36 C64,25 75,30 70,36 C67,39 59,38 54,36 Z" fill="#ffffff" opacity="0.45" stroke="none"></path>
+											<ellipse cx="50" cy="36.5" rx="6.5" ry="5" fill="url(#rib-grad-{{ day }})"></ellipse>
+											<ellipse cx="48.5" cy="35" rx="2.8" ry="1.8" fill="#ffffff" opacity="0.7" stroke="none"></ellipse>
+										</g>
+									</svg>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</a>{% endfor %}
 </div>
-<div class="note-photos">NB : n’hésitez pas à cliquer sur les photos pour les agrandir.</div>
+<div class="pictures-note">NB : n’hésitez pas à cliquer sur les photos pour les agrandir.</div>
+{% endblock %}
+
+{% block body %}
+{{ block.super }}
+
+<div class="screen-flash" id="screenFlash"></div>
+
+<!-- Toute la bulle est un <label> cliquable -->
+<label class="tiny-switch snow-widget" title="Activer ou désactiver l'animation de la tempête de neige">
+	<input type="checkbox" id="snow-toggle" checked>
+
+	<svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="-4 -42 214 140" fill="none" aria-hidden="true">
+		<g stroke-linecap="round" stroke-linejoin="round">
+			<!-- RAFALE HAUTE (BLEU CIEL) -->
+			<g color="#38BDF8">
+				<path d="M 10 -12 C 45 -22, 85 -2, 125 -14" stroke="currentColor" stroke-width="5" stroke-opacity="0.45" />
+				<g transform="translate(154, -16) rotate(18)" stroke="currentColor" stroke-width="5">
+					<line x1="0" y1="-21" x2="0" y2="21" />
+					<line x1="-18.2" y1="-10.5" x2="18.2" y2="10.5" />
+					<line x1="-18.2" y1="10.5" x2="18.2" y2="-10.5" />
+					<path d="M -5 -15 L 0 -10 L 5 -15 M -5 15 L 0 10 L 5 15" stroke-width="3.8" />
+				</g>
+			</g>
+
+			<!-- RAFALE CENTRALE (BLEU GLACIER, GROSSE BOURRASQUE) -->
+			<g color="#0284C7">
+				<path d="M 0 32 C 50 18, 100 44, 150 28" stroke="currentColor" stroke-width="5.5" stroke-opacity="0.45" />
+				<g transform="translate(178, 25) rotate(32)" stroke="currentColor" stroke-width="5.8">
+					<line x1="0" y1="-25" x2="0" y2="25" />
+					<line x1="-21.6" y1="-12.5" x2="21.6" y2="12.5" />
+					<line x1="-21.6" y1="12.5" x2="21.6" y2="-12.5" />
+					<path d="M -6 -18 L 0 -12 L 6 -18 M -6 18 L 0 12 L 6 18" stroke-width="4.2" />
+					<path d="M -18 -5 L -12 0 L -18 5 M 18 -5 L 12 0 L 18 5" stroke-width="4.2" />
+				</g>
+			</g>
+
+			<!-- RAFALE BASSE (CYAN, AVEC VOLUTE DE VENT) -->
+			<g color="#06B6D4">
+				<path d="M 16 74 C 55 62, 95 82, 128 68 C 138 63, 134 52, 124 56" stroke="currentColor" stroke-width="5" stroke-opacity="0.45" />
+				<g transform="translate(158, 68) rotate(24)" stroke="currentColor" stroke-width="5">
+					<line x1="0" y1="-20" x2="0" y2="20" />
+					<line x1="-17.3" y1="-10" x2="17.3" y2="10" />
+					<line x1="-17.3" y1="10" x2="17.3" y2="-10" />
+					<path d="M -4.8 -14 L 0 -9.5 L 4.8 -14 M -4.8 14 L 0 9.5 L 4.8 14" stroke-width="3.8" />
+				</g>
+			</g>
+		</g>
+	</svg>
+
+	<span class="toggle-switch">
+		<span class="toggle-slider"></span>
+	</span>
+</label>
+
+<!-- Toute la bulle est un <label> cliquable -->
+<label class="tiny-switch gift-widget" title="Activer ou désactiver l'animation du cadeau qui saute">
+	<input type="checkbox" id="gift-toggle" checked>
+
+	<svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="-4 -42 214 140" fill="none" aria-hidden="true">
+		<g stroke-linecap="round" stroke-linejoin="round">
+			<!-- ENSEMBLE GAUCHE (ROUGE) -->
+			<g color="#EF4444">
+				<path d="M 92 90 Q 78 74 58 66" stroke="currentColor" stroke-width="5" stroke-opacity="0.45" />
+				<g transform="translate(34, 48) rotate(-48)" fill="currentColor">
+					<path d="M -2 -19 C -14 -37, -23 -23, -2 -19 Z" stroke="currentColor" stroke-width="5.5" />
+					<path d="M 2 -19 C 14 -37, 23 -23, 2 -19 Z" stroke="currentColor" stroke-width="5.5" />
+					<rect x="-25" y="-19" width="50" height="9.5" rx="3" />
+					<rect x="-20.5" y="-11" width="41" height="30" rx="4" />
+				</g>
+			</g>
+
+			<!-- ENSEMBLE CENTRAL (ORANGE, COURBURE INVERSÉE) -->
+			<g color="#F59E0B">
+				<path d="M 103 88 Q 112 64 95 36" stroke="currentColor" stroke-width="5" stroke-opacity="0.45" />
+				<g transform="translate(95, 4) rotate(-14)" fill="currentColor">
+					<path d="M -2 -19 C -14 -37, -23 -23, -2 -19 Z" stroke="currentColor" stroke-width="5.5" />
+					<path d="M 2 -19 C 14 -37, 23 -23, 2 -19 Z" stroke="currentColor" stroke-width="5.5" />
+					<rect x="-25" y="-19" width="50" height="9.5" rx="3" />
+					<rect x="-20.5" y="-11" width="41" height="30" rx="4" />
+				</g>
+			</g>
+
+			<!-- ENSEMBLE DROIT (BLEU) -->
+			<g color="#3B82F6">
+				<path d="M 114 90 Q 128 72 146 60" stroke="currentColor" stroke-width="5" stroke-opacity="0.45" />
+				<g transform="translate(170, 42) rotate(48)" fill="currentColor">
+					<path d="M -2 -19 C -14 -37, -23 -23, -2 -19 Z" stroke="currentColor" stroke-width="5.5" />
+					<path d="M 2 -19 C 14 -37, 23 -23, 2 -19 Z" stroke="currentColor" stroke-width="5.5" />
+					<rect x="-25" y="-19" width="50" height="9.5" rx="3" />
+					<rect x="-20.5" y="-11" width="41" height="30" rx="4" />
+				</g>
+			</g>
+		</g>
+	</svg>
+
+	<span class="toggle-switch">
+		<span class="toggle-slider"></span>
+	</span>
+</label>
 {% endblock %}

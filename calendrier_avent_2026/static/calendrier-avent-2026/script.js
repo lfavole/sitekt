@@ -1,81 +1,325 @@
-$(function() {
-    var picture_popup_hidden = true;
-    var picture_popup_img = null;
-    var picture_popup_close = $("<div>")
-    .addClass("fermer")
-    .click(function() {
-        picture_popup_hidden = true;
-        var container = $(this).parent().css("opacity", 0).css("pointer-events", "none");
-        container.find("img").remove();
-        $("body").css("overflow", "");
-        setTimeout(function() {
-            container.hide().css("pointer-events", "");
-        }, 400);
-    });
-	var picture_popup = $("<div>")
-    .addClass("picture-popup")
-    .append(picture_popup_close)
-    .hide()
-    .appendTo("body");
-	$("body").on("click", "img", function() {
-        var img = $(this);
-        // is it the picture in the popup or is the popup shown?
-        if(img.closest(picture_popup).length || !picture_popup_hidden) return;
-        picture_popup_hidden = false;
-        picture_popup_img = this;
-		picture_popup.show();
-		$("body").css("overflow", "hidden");
-        setTimeout(function() {
-            picture_popup.css("opacity", 1).append(
-                $("<img>")
-                .attr("src", img.attr("src"))
-                .attr("style", "width: auto; height: auto; max-width: 100%; max-height: 100%; margin: auto;")
-            );
-        }, 0);
-	});
-    $(window).on("keydown", function(evt) {
-        if(picture_popup_hidden) return;
-        if(evt.keyCode == 27)
-            picture_popup_close.click();
-        if(evt.keyCode == 37 || evt.keyCode == 39) {
-            if(!picture_popup_img) return;
-            var imgs = $("body").find("img:not(:is(.picture-popup img))");
-            var img_index = 0;
-            imgs.each(function(index, element) {
-                if(element == picture_popup_img) {
-                    img_index = index;
-                    return false;
+window.addEventListener("DOMContentLoaded", () => {
+    const screenFlash = document.getElementById('screenFlash');
+    const popupOverlay = document.getElementById('popupOverlay');
+    const giftToggle = document.getElementById('gift-toggle');
+    const snowToggle = document.getElementById('snow-toggle');
+    const tinySwitches = document.querySelectorAll('.tiny-switch');
+
+    const allScenes = Array.from(document.querySelectorAll('.scene'));
+
+    // Détermine si le DOM actuel est bien celui du calendrier
+    const isCalendarPage = allScenes.length > 0;
+
+    // Utilise l'URL de base du calendrier (à adapter selon ton routing, ex: '/' ou '/calendrier')
+    const calendarUrl = isCalendarPage ? window.location.href : '/';
+    const initialBodyClass = document.body.className;
+
+    // On n'écrase l'état initial que si on est sur le calendrier
+    if (isCalendarPage) {
+        history.replaceState({ view: 'calendar' }, '', calendarUrl);
+    }
+
+    let sequenceTimers = [];
+
+    function clearSequenceTimers() {
+        sequenceTimers.forEach((id) => clearTimeout(id));
+        sequenceTimers = [];
+    }
+
+    function closeGiftScene(scene) {
+        if (!scene || !scene.classList.contains('is-open')) return;
+        scene.classList.add('is-closing-high');
+        scene.classList.remove('is-open');
+
+        clearTimeout(scene._closeTimer);
+        scene._closeTimer = setTimeout(() => {
+            scene.classList.remove('is-closing-high');
+        }, 260);
+    }
+
+    function setupGiftScenes() {
+        allScenes.forEach((scene, index) => {
+            const day = parseInt(scene.dataset.day, 10) || index + 1;
+            scene.dataset.day = day;
+            scene.isHovered = false;
+
+            // Gestion du clic (verrouillé ou ouverture avec halo blanc)
+            scene.addEventListener('click', async e => {
+                e.preventDefault();
+                if (scene.dataset.locked === 'true') {
+                    scene.classList.remove('is-locked-shake');
+                    void scene.offsetWidth;
+                    scene.classList.add('is-locked-shake');
+
+                    clearTimeout(scene._shakeTimer);
+                    scene._shakeTimer = setTimeout(() => {
+                        scene.classList.remove('is-locked-shake');
+                    }, 850);
+                }
+
+                if (scene.classList.contains('is-open')) {
+                    closeGiftScene(scene);
+                } else {
+                    let canDisplay = false;
+                    let displayContent = () => {};
+
+                    if (scene.dataset.locked !== 'true') {
+                        clearSequenceTimers();
+                        scene.classList.remove('is-closing-high');
+                        scene.classList.add('is-open');
+
+                        // Saut joyeux à l'ouverture
+                        scene.classList.remove('is-opening-jump');
+                        void scene.offsetWidth;
+                        scene.classList.add('is-opening-jump');
+                        clearTimeout(scene._openJumpTimer);
+                        scene._openJumpTimer = setTimeout(() => {
+                            scene.classList.remove('is-opening-jump');
+                        }, 560);
+
+                        const rect = scene.getBoundingClientRect();
+                        const x = rect.left + rect.width / 2;
+                        const y = rect.top + rect.height * 0.42;
+
+                        const maxDistX = Math.max(x, window.innerWidth - x);
+                        const maxDistY = Math.max(y, window.innerHeight - y);
+
+                        const distanceToFarthestCorner = Math.hypot(maxDistX, maxDistY);
+                        // Rayon de base = 200px, cœur opaque jusqu'à 12% = 24px -> on divise par 24
+                        const idealScale = Math.ceil(distanceToFarthestCorner / 24);
+
+                        screenFlash.style.setProperty('--flash-x', `${x}px`);
+                        screenFlash.style.setProperty('--flash-y', `${y}px`);
+                        screenFlash.style.setProperty('--flash-scale', idealScale);
+
+                        screenFlash.classList.remove('is-flashing');
+                        screenFlash.classList.remove('hiding');
+
+                        sequenceTimers.push(setTimeout(() => {
+                            screenFlash.classList.remove('is-flashing');
+                            void screenFlash.offsetWidth;
+                            screenFlash.classList.add('is-flashing');
+                        }, 450));
+
+                        sequenceTimers.push(setTimeout(() => {
+                            canDisplay = true;
+                            displayContent();
+                            screenFlash.classList.add('hiding');
+                        }, 450 + 1000));
+
+                        sequenceTimers.push(setTimeout(() => {
+                            screenFlash.classList.remove('is-flashing');
+                            screenFlash.classList.remove('hiding');
+                        }, 450 + 1000 + 500));
+
+                        window.disableSnow();
+                    } else {
+                        canDisplay = true;
+                    }
+
+                    try {
+                        const response = await fetch(scene.href);
+                        if (!response.ok) throw new Error(`Erreur HTTP : ${response.status}`);
+
+                        const html = await response.text();
+                        const doc = new DOMParser().parseFromString(html, 'text/html');
+
+                        // Création du nouveau <main> séparé
+                        const newMain = document.createElement('main');
+                        const fetchedMain = doc.querySelector('main');
+                        newMain.innerHTML = fetchedMain ? fetchedMain.innerHTML : doc.body.innerHTML;
+                        newMain.style.opacity = "0";
+                        newMain.style.pointerEvents = "none";
+
+                        const calendarMain = document.querySelector('main');
+
+                        // Cas 404 ou "trop tôt" : on ajoute les classes "popup" et "no-day-title" et on l'ajoute par-dessus
+                        if (doc.body.classList.contains('not-found') || doc.body.classList.contains('too-early')) {
+                            newMain.className = doc.body.className;
+                            newMain.classList.add('popup', 'no-day-title');
+
+                            const closeBtn = document.createElement("button");
+                            closeBtn.type = "button";
+                            closeBtn.className = "close-btn";
+                            closeBtn.title = "Fermer";
+                            closeBtn.addEventListener("click", () => closePopup(newMain));
+                            newMain.appendChild(closeBtn);
+                        }
+                        calendarMain.after(newMain);
+
+                        displayContent = () => {
+                            displayContent = () => {};
+                            closeGiftScene(scene);
+                            if (window.location.href !== scene.href) {
+                                history.pushState({ view: 'gift', url: scene.href }, '', scene.href);
+                            }
+                            if (newMain.classList.contains('popup')) {
+                                openPopup(newMain);
+                                window.enableSnow();
+                            } else {
+                                document.body.className = doc.body.className;
+                                calendarMain.style.display = "none";
+                                tinySwitches.forEach(sw => sw.style.display = 'none');
+                            }
+                            newMain.style.opacity = "";
+                            newMain.style.pointerEvents = "";
+                        };
+
+                        if (canDisplay)
+                            displayContent();
+                    } catch (err) {
+                        console.error('Impossible de charger le contenu du cadeau :', err);
+                    }
                 }
             });
-            var new_img_index;
-            if(evt.keyCode == 37) {  // left
-                if(img_index == 0)
-                    new_img_index = imgs.length - 1;
-                else
-                    new_img_index = img_index - 1;
-            } else if(evt.keyCode == 39) {  // right
-                if(img_index == imgs.length - 1)
-                    new_img_index = 0;
-                else
-                    new_img_index = img_index + 1;
-            }
-            picture_popup.find("img").remove();
-            picture_popup_hidden = true;
-            $(imgs[new_img_index]).click();
-        }
-    });
 
-    var $countdown = $("h1 + p .cpt[data-date]");
-    if(!$countdown.length) return;
-    countdown({
-        "element": $countdown,
-        "date": $countdown.attr("data-date"),
-        "txts": {
-            0: "Revenez dans CPT.",
-            "-inf": function() {
-                setTimeout(function() {location.reload()}, 15000);
-                return "Vous pouvez actualiser la page.";
-            },
-        },
+            // Pause propre de l'animation de saut au survol du cadeau du jour
+            const jumpEl = scene.querySelector('.gift-jump');
+            if (jumpEl) {
+                scene.addEventListener('mouseenter', () => {
+                    scene.isHovered = true;
+                    if (!scene.classList.contains('is-today')) return;
+
+                    const anim = jumpEl.getAnimations()[0];
+                    if (!anim || (anim.currentTime % 2000) < 1160) {
+                        scene.classList.add('no-jump');
+                    }
+                });
+
+                scene.addEventListener('mouseleave', () => {
+                    scene.isHovered = false;
+                    if (!scene.classList.contains('is-today')) return;
+
+                    scene.classList.remove('no-jump');
+                });
+
+                jumpEl.addEventListener('animationiteration', () => {
+                    if (scene.isHovered && scene.classList.contains('is-today')) {
+                        scene.classList.add('no-jump');
+                    }
+                });
+            }
+        });
+    }
+
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reducedMotion) {
+        localStorage.setItem("gift-jump-animation", "0");
+        localStorage.setItem("snow-storm-animation", "0");
+    }
+
+    if (giftToggle) {
+        function handleGiftToggle() {
+            localStorage.setItem("gift-jump-animation", giftToggle.checked ? "1" : "0");
+            if (giftToggle.checked) {
+                document.body.classList.remove('no-jump-anim');
+            } else {
+                let toWait = 0;
+                // Pause propre de l'animation de saut
+                const jumpEls = document.querySelectorAll('.scene:not(.no-jump, .is-open, .is-locked-state) .gift-jump');
+                jumpEls.forEach(jumpEl => {
+                    const anim = jumpEl.getAnimations()[0];
+                    if (anim && anim.currentTime % 2000 >= 1160) {
+                        toWait++;
+                        jumpEl.addEventListener("animationiteration", () => {
+                            if (--toWait == 0) document.body.classList.add('no-jump-anim');
+                        }, { once: true });
+                    }
+                });
+                if (!toWait)
+                    document.body.classList.add('no-jump-anim');
+            }
+        }
+        giftToggle.addEventListener('change', handleGiftToggle);
+        giftToggle.checked = localStorage.getItem("gift-jump-animation") != "0";
+        handleGiftToggle();
+    }
+
+    if (snowToggle) {
+        function handleSnowToggle() {
+            localStorage.setItem("snow-storm-animation", snowToggle.checked ? "1" : "0");
+            if (snowToggle.checked) {
+                window.enableSnowStorm();
+            } else {
+                window.disableSnowStorm();
+            }
+        }
+        snowToggle.addEventListener('change', handleSnowToggle);
+        snowToggle.checked = localStorage.getItem("snow-storm-animation") != "0";
+        handleSnowToggle();
+    }
+
+    setupGiftScenes();
+
+    function openPopup(popup) {
+        popup.classList.add('active');
+        popupOverlay.classList.add('active');
+        document.body.classList.add('no-scroll');
+    }
+
+    function closePopup(popup = document.querySelector('main.popup.active'), fromPopState = false) {
+        if (!popup) return;
+        popup.classList.remove('active');
+        popupOverlay.classList.remove('active');
+        document.body.classList.remove('no-scroll');
+
+        // Supprime le <main> de la popup du DOM après la transition pour éviter les doublons
+        setTimeout(() => popup.remove(), 300);
+
+        // Si l'utilisateur ferme via la croix/Escape/Overlay, on revient à l'URL du calendrier
+        if (!fromPopState && window.location.href !== calendarUrl) {
+            history.pushState({ view: 'calendar' }, '', calendarUrl);
+        }
+    }
+
+    if (popupOverlay) {
+        popupOverlay.addEventListener('click', (event) => {
+            if (event.target == popupOverlay) closePopup();
+        });
+
+        document.addEventListener('keydown', (event) => {
+            if (event.key == 'Escape' && popupOverlay.classList.contains('active')) closePopup();
+        });
+    }
+
+    window.addEventListener('popstate', (event) => {
+        clearSequenceTimers();
+
+        // Si on a actualisé sur une page cadeau, le DOM du calendrier n'existe pas : on recharge
+        if (!isCalendarPage) {
+            window.location.reload();
+            return;
+        }
+
+        screenFlash.classList.remove('is-flashing', 'hiding');
+
+        const calendarMain = document.querySelector('main');
+        const activePopup = document.querySelector('main.popup.active');
+        const extraMains = document.querySelectorAll('main:not(:first-of-type)');
+
+        // Cas A : Retour vers le calendrier principal
+        if (!event.state || event.state.view === 'calendar') {
+            if (activePopup) {
+                closePopup(activePopup, true);
+            }
+            // Nettoie les éventuels <main> de cadeaux ouverts précédemment
+            extraMains.forEach(m => m.remove());
+
+            document.body.className = initialBodyClass;
+            if (calendarMain) calendarMain.style.display = '';
+            tinySwitches.forEach(sw => sw.style.display = '');
+            window.enableSnow();
+            return;
+        }
+
+        // Cas B : Bouton "Suivant" vers un cadeau déjà visité
+        if (event.state.view === 'gift' && event.state.url) {
+            const targetScene = allScenes.find(s => s.href === event.state.url);
+            if (targetScene) {
+                targetScene.click();
+            } else {
+                window.location.reload();
+            }
+        }
     });
 });

@@ -1,6 +1,6 @@
 from datetime import date
 
-from django.http import Http404, HttpRequest
+from django.http import Http404, HttpRequest, JsonResponse
 from django.shortcuts import redirect, render
 
 from common.views import has_permission
@@ -23,6 +23,7 @@ def home(request: HttpRequest):
         {
             "days": range(1, DAYS + 1),
             "today": today.day if start <= today <= end else -1,
+            "not_begun": today < start,
             "has_perm": has_permission(request, Day),
             "changed_date": request.session.get("date"),
         },
@@ -42,13 +43,17 @@ def set_date(request: HttpRequest):
     if not has_permission(request, Day):
         raise Http404
     if request.method == "POST":
-        if request.POST.get("action") == "Supprimer":
+        if "delete" in request.POST:
             del request.session["date"]
+            if request.headers.get("Accept") == "application/json":
+                return JsonResponse({"ok": True})
             return redirect("calendrier_avent_2026:home")
         form = SetDateForm(request.POST)
         if form.is_valid():
             data = form.cleaned_data
             request.session["date"] = str(data["new_date"])
+            if request.headers.get("Accept") == "application/json":
+                return JsonResponse({"ok": True})
             return redirect("calendrier_avent_2026:home")
     else:
         form = SetDateForm({"new_date": request.session["date"]} if "date" in request.session else None)
@@ -86,5 +91,10 @@ def day(request, day: int):
         )
 
     if day_obj is None:
-        raise Http404
+        return render(
+            request,
+            "calendrier_avent_2026/404.html",
+            {"day": day},
+        )
+
     return render(request, "calendrier_avent_2026/day.html", {"day": day_obj})

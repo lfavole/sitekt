@@ -1,0 +1,16 @@
+{% extends "calendrier_avent_2026/page_base.html" %}
+{% load format_day %}
+{% load static %}
+
+{% block body_class %}not-found{% endblock body_class %}
+
+{% block title %}{{ day.day|format_day }} décembre{% endblock %}
+
+{% block content %}
+<h1 class="day-title">
+    <a href="{% url "calendrier_avent_2026:home" %}">←</a>
+    {{ day|format_day_html }} décembre
+</h1>
+<img src="{% static "calendrier-avent-2026/404.svg" %}">
+<p>Ce jour n'est pas encore disponible, revenez bientôt !</p>
+{% endblock %}
