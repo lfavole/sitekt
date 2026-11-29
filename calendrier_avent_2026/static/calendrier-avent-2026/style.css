@@ -395,7 +395,7 @@ img:not(.no-lightbox, .lb-clone),
 body.no-jump-anim .scene .gift-jump,
 body.no-jump-anim .scene .gift-spin,
 body.no-jump-anim .scene .shadow,
-body.no-jump-anim .scene .bow-svg,
+body.no-jump-anim .scene .bow-3d,
 body.no-jump-anim .scene .box .side,
 body.no-jump-anim .scene .lid .side,
 body.no-jump-anim .scene .lid .top,
@@ -403,7 +403,7 @@ body.no-jump-anim .scene .lid .side::before,
 .scene.no-jump .gift-jump,
 .scene.no-jump .gift-spin,
 .scene.no-jump .shadow,
-.scene.no-jump .bow-svg,
+.scene.no-jump .bow-3d,
 .scene.no-jump .box .side,
 .scene.no-jump .lid .side,
 .scene.no-jump .lid .top,
@@ -411,7 +411,7 @@ body.no-jump-anim .scene .lid .side::before,
 .scene.is-open .gift-jump,
 .scene.is-open .gift-spin,
 .scene.is-open .shadow,
-.scene.is-open .bow-svg,
+.scene.is-open .bow-3d,
 .scene.is-open .box .side,
 .scene.is-open .lid .side,
 .scene.is-open .lid .top,
@@ -419,7 +419,7 @@ body.no-jump-anim .scene .lid .side::before,
 .scene.is-locked-shake .gift-jump,
 .scene.is-locked-shake .gift-spin,
 .scene.is-locked-shake .shadow,
-.scene.is-locked-shake .bow-svg,
+.scene.is-locked-shake .bow-3d,
 .scene.is-locked-shake .box .side,
 .scene.is-locked-shake .lid .side,
 .scene.is-locked-shake .lid .top,
@@ -566,7 +566,8 @@ body.no-jump-anim .scene .lid .side::before,
     top: calc(var(--lid-size) / -2);
     transform: translateZ(calc(var(--lid-h) / 2));
     background: linear-gradient(135deg, var(--lid-top-1) 0%, var(--lid-top-2) 100%);
-    animation: lidTopGradientAngle 2s linear var(--delay) infinite;
+    /* Ajout de "both" pour verrouiller la synchronisation avec spinMotion */
+    animation: lidTopGradientAngle 2s linear var(--delay) infinite both;
     box-shadow: inset 0 0 0 0.125em var(--lid-edge);
 }
 
@@ -575,8 +576,11 @@ body.no-jump-anim .scene .lid .side::before,
         background: linear-gradient(135deg, var(--lid-top-1) 0%, var(--lid-top-2) 100%);
         animation-timing-function: cubic-bezier(0.25, 0.1, 0.25, 1);
     }
-    90%, 100% {
+    90%, 99% {
         background: linear-gradient(45deg, var(--lid-top-1) 0%, var(--lid-top-2) 100%);
+    }
+    99.1%, 100% {
+        background: linear-gradient(135deg, var(--lid-top-1) 0%, var(--lid-top-2) 100%);
     }
 }
 
@@ -606,26 +610,37 @@ body.no-jump-anim .scene .lid .side::before,
 .box .left::before,  .lid .left::before  { animation: shadeLeftToBack 2s linear var(--delay) infinite; }
 
 /* --- NŒUD SVG --- */
+/* 1. Conteneur 3D : gère uniquement la contre-rotation Z pure (identique à spinMotion) */
 .bow-3d {
     position: absolute;
     width: 0;
     height: 0;
     transform-style: preserve-3d;
-    /* Juste 2px au-dessus du couvercle pour éviter tout contact/scintillement */
-    /* Avance de 4px vers le bas de l'écran sur la surface du couvercle sans s'enfoncer ni glisser */
-    transform: translateX(-18px) translateY(18px) translateZ(calc(var(--lid-h) / 2 + 2px));
+    animation: bowCounterSpin 2s linear var(--delay) infinite;
 }
 
+@keyframes bowCounterSpin {
+    0%, 62% {
+        transform: translateZ(calc(var(--lid-h) / 2 + 2px)) rotateZ(45deg);
+        /* Courbe exacte présente initialement dans spinMotion */
+        animation-timing-function: cubic-bezier(0.25, 0.1, 0.25, 1);
+    }
+    90%, 100% {
+        transform: translateZ(calc(var(--lid-h) / 2 + 2px)) rotateZ(-45deg);
+    }
+}
+
+/* 2. Le SVG : abaissé à -2em avec son pivot aligné */
 .bow-svg {
     position: absolute;
     width: 9.3em;
     height: 3.72em;
     left: -4.65em;
-    top: -3.72em;
+    top: -2em;
+    /* Gardez 3.72em (le bas exact du SVG) pour que rien ne passe sous le couvercle */
     transform-origin: 4.65em 3.72em;
-    transform: rotateZ(45deg) rotateX(-65deg);
+    transform: rotateX(-65deg);
     pointer-events: none;
-    animation: bowCounterSpin 2s linear var(--delay) infinite;
 }
 
 /* --- CHIFFRE AVANT --- */
@@ -765,16 +780,6 @@ body.no-jump-anim .scene .lid .side::before,
     }
     90%, 100% {
         transform: rotateZ(90deg);
-    }
-}
-
-@keyframes bowCounterSpin {
-    0%, 62% {
-        transform: rotateZ(45deg) rotateX(-65deg);
-        animation-timing-function: cubic-bezier(0.25, 0.1, 0.25, 1);
-    }
-    90%, 100% {
-        transform: rotateZ(-45deg) rotateX(-65deg);
     }
 }
 
