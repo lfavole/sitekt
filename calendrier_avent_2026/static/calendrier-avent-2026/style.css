@@ -684,10 +684,10 @@ body.no-jump-anim .scene .lid .side::before,
 
 .badge-number {
     position: absolute;
-    left: -2.2em;
-    top: -2.25em;
-    width: 4.4em;
-    height: 4.5em;
+    left: -1em;
+    top: -0.75em;
+    width: 2em;
+    height: 1.5em;
     display: flex;
     justify-content: center;
     align-items: center;
