@@ -8,7 +8,7 @@
 
 {% block content %}
 <h1 class="day-title">
-    <a href="{% url "calendrier_avent_2026:home" %}">←</a>
+    <a href="{% url "calendrier_avent_2026:home" %}">{% include "calendrier_avent_2026/left_arrow.svg" %}</a>
     {{ day|format_day_html }} décembre
 </h1>
 <img src="{% static "calendrier-avent-2026/404.svg" %}">

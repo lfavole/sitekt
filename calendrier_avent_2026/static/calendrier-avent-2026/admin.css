@@ -10,7 +10,6 @@ footer {
 	justify-content: space-between;
 	font-family: system-ui, -apple-system, sans-serif;
 	font-size: 0.85rem;
-	box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.2);
 }
 
 footer form, footer form p {
