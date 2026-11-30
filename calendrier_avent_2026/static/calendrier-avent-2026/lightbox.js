@@ -397,8 +397,8 @@
             const targetEl = e.target.closest(targetSelector);
             if (targetEl) {
                 const rect = targetEl.getBoundingClientRect();
-                // Ignorer les éléments trop petits (ex: icônes ou logos < 50px)
-                if (rect.width < 50 && rect.height < 50) return;
+                // Ignorer les éléments trop petits (ex: icônes ou logos <= 100px)
+                if (rect.width <= 100 && rect.height <= 100) return;
 
                 e.preventDefault();
                 openLightbox(targetEl);

@@ -194,6 +194,13 @@ STORAGES = {
             else "storage.storages.CustomFileSystemStorage"
         ),
     },
+    "easy_thumbnails": {
+        "BACKEND": (
+            "storage.storages.ThumbnailBlobStorage"
+            if os.environ.get("VERCEL")
+            else "storage.storages.ThumbnailFileSystemStorage"
+        ),
+    },
     "staticfiles": {
         "BACKEND": "django.contrib.staticfiles.storage.ManifestStaticFilesStorage",
     },

@@ -15,3 +15,16 @@ class CustomBlobStorage(FilenameHashMixin, BlobFileStorage):
     """
     Custom Vercel Blob storage that adds a random hash to every created filename.
     """
+
+
+class ThumbnailFileSystemStorage(FileSystemStorage):
+    def get_available_name(self, name, max_length=None):
+        if self.exists(name):
+            self.delete(name)
+        return name
+
+
+class ThumbnailBlobStorage(BlobFileStorage):
+    def get_available_name(self, name, max_length=None):
+        # On Vercel Blob, we directly return the exact name expected by easy_thumbnails
+        return name
