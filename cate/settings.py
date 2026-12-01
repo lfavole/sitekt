@@ -117,6 +117,7 @@ MIDDLEWARE = [
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.http.ConditionalGetMiddleware",
     "django.middleware.common.CommonMiddleware",
+    "cate.middleware.ForceTrailingSlashMiddleware",
     "simple_redirects.middleware.RedirectFallbackMiddleware",
     "cate.middleware.MinifyHtmlMiddleware",
     "cate.middleware.NeverCacheMiddleware",
